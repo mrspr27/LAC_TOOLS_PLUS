@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ویرایش‌گر تنظیمات مپ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --secondary: #2ecc71;
+            --secondary-dark: #27ae60;
+            --danger: #e74c3c;
+            --danger-dark: #c0392b;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --gray: #95a5a6;
+            --sidebar: #34495e;
+            --border-radius: 8px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* نوار بالایی */
+        .top-bar {
+            background-color: var(--dark);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .logo i {
+            color: var(--primary);
+        }
+        
+        .menu-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        
+        .menu-btn:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        /* سایدبار */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 350px;
+            height: 100%;
+            background-color: var(--sidebar);
+            color: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .sidebar.open {
+            right: 0;
+        }
+        
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+        }
+        
+        .close-sidebar {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+        
+        .sidebar-content {
+            margin-bottom: 30px;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+        
+        .sidebar-section h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+        
+        .sidebar-section p {
+            line-height: 1.8;
+            color: #ddd;
+        }
+        
+        .creator-info {
+            background-color: rgba(52, 152, 219, 0.1);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .creator-info p {
+            margin-bottom: 10px;
+        }
+        
+        .creator-info strong {
+            color: var(--primary);
+        }
+        
+        /* محتوای اصلی */
+        .main-content {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        .header h1 {
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        .header p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 992px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title i {
+            color: var(--primary);
+        }
+        
+        /* آپلود فایل */
+        .upload-area {
+            border: 3px dashed var(--primary);
+            border-radius: var(--border-radius);
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: rgba(52, 152, 219, 0.05);
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .upload-area:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+            border-color: var(--primary-dark);
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+        
+        .upload-note {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        #fileInput {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .file-info {
+            background-color: #e8f4fc;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .file-info i {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        
+        /* ویرایشگر تگ مپ */
+        .tag-editor {
+            margin-top: 15px;
+        }
+        
+        .tag-display {
+            min-height: 100px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: #f9f9f9;
+            overflow-wrap: break-word;
+            white-space: pre-wrap;
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .color-tag {
+            display: inline;
+            padding: 2px 5px;
+            border-radius: 4px;
+            margin: 0 2px;
+        }
+        
+        .tag-preview {
+            min-height: 60px;
+            border: 2px solid var(--primary);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: white;
+            font-size: 1.2rem;
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .color-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 15px 0;
+        }
+        
+        .color-option {
+            width: 70px;
+            height: 70px;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            font-size: 0.9rem;
+        }
+        
+        .color-option.white {
+            background-color: white;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .color-option.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: rgba(0,0,0,0.3);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .color-option.white.selected::after {
+            background: rgba(0,0,0,0.1);
+        }
+        
+        .tag-input-area {
+            margin-top: 20px;
+        }
+        
+        .tag-input-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .tag-input-hint {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 15px;
+            direction: rtl;
+            text-align: right;
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: var(--border-radius);
+            border-right: 3px solid var(--primary);
+        }
+        
+        .tag-input-hint i {
+            color: var(--primary);
+            margin-left: 5px;
+        }
+        
+        /* پیش‌نمایش قابل ویرایش */
+        .editable-preview {
+            background-color: #f8f9fa;
+            border: 2px dashed #ddd;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin: 20px 0;
+            direction: ltr;
+            text-align: left;
+            min-height: 80px;
+            font-size: 1.2rem;
+            cursor: text;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .editable-preview:focus {
+            border-color: var(--primary);
+            background-color: white;
+        }
+        
+        .editable-preview .brace {
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        /* کنترل‌های عددی */
+        .number-control {
+            margin: 15px 0;
+        }
+        
+        .number-control label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .number-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .number-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            text-align: center;
+        }
+        
+        .number-range {
+            display: block;
+            margin-top: 5px;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        /* تنظیمات dropdown */
+        .dropdown-control {
+            margin: 15px 0;
+        }
+        
+        .dropdown-control label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .dropdown-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            background-color: white;
+            cursor: pointer;
+        }
+        
+        /* تنظیمات boolean */
+        .toggle-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .toggle-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .toggle-label {
+            font-weight: 500;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: var(--secondary);
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+        
+        /* تنظیمات پیشرفته */
+        .advanced-settings {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .setting-item {
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 20px;
+        }
+        
+        .setting-item label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        /* بخش شغل‌ها */
+        .roles-container {
+            margin-top: 15px;
+        }
+        
+        .roles-display {
+            min-height: 150px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-start;
+        }
+        
+        .role-item {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 12px 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 180px;
+        }
+        
+        .role-content {
+            padding: 8px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .role-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .role-actions .btn {
+            flex: 1;
+        }
+        
+        /* بخش وسایل داخل مپ */
+        .map-items-container {
+            margin-top: 20px;
+        }
+        
+        .map-items-count {
+            background-color: var(--primary);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+        
+        .map-items-display {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+        }
+        
+        .map-item {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .map-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .map-item-type {
+            background-color: var(--warning);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .map-item-content {
+            direction: ltr;
+            text-align: left;
+            font-family: monospace;
+            font-size: 0.9rem;
+            word-break: break-all;
+            white-space: pre-wrap;
+        }
+        
+        .map-item-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            justify-content: flex-end;
+        }
+        
+        /* دکمه‌ها */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--secondary-dark);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: var(--danger-dark);
+        }
+        
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        
+        /* مودال */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 700px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            text-align: left;
+            direction: ltr;
+        }
+        
+        /* خروجی نهایی */
+        .result-area {
+            margin-top: 30px;
+        }
+        
+        #finalOutput {
+            width: 100%;
+            min-height: 300px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            background-color: #f8f9fa;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+            margin-bottom: 20px;
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .actions .btn {
+            min-width: 150px;
+        }
+        
+        /* پیام‌ها */
+        .error-message {
+            background-color: rgba(231, 76, 60, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger-dark);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .success-message {
+            background-color: rgba(46, 204, 113, 0.1);
+            border: 1px solid var(--secondary);
+            color: var(--secondary-dark);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        /* رنگ‌ها */
+        .color-red { background-color: #e74c3c; }
+        .color-green { background-color: #2ecc71; }
+        .color-orange { background-color: #e67e22; }
+        .color-blue { background-color: #3498db; }
+        .color-lightblue { background-color: #5dade2; }
+        .color-yellow { background-color: #f1c40f; color: #333; }
+        
+        /* رسپانسیو */
+        @media (max-width: 768px) {
+            .toggle-item {
+                min-width: 100%;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .actions .btn {
+                width: 100%;
+            }
+            
+            .sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .color-option {
+                width: 60px;
+                height: 60px;
+                font-size: 0.8rem;
+            }
+            
+            .advanced-settings {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* اضافه کردن فاصله برای جلوگیری از همپوشانی با سایدبار */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+        
+        .sidebar-overlay.open {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- نوار بالایی -->
+    <div class="top-bar">
+        <div class="logo">
+            <i class="fas fa-map-marked-alt"></i>
+            <span>ویرایش‌گر تنظیمات مپ</span>
+        </div>
+        <button class="menu-btn" id="menuBtn">
+            <i class="fas fa-ellipsis-v"></i>
+        </button>
+    </div>
+    
+    <!-- سایدبار -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>منو</h2>
+            <button class="close-sidebar" id="closeSidebar">&times;</button>
+        </div>
+        
+        <div class="sidebar-content">
+            <div class="sidebar-section" id="creatorSection">
+                <h3><i class="fas fa-user-cog"></i> سازنده</h3>
+                <div class="creator-info">
+                    <p><strong>مالک و سازنده:</strong> itsspr</p>
+                    <p><strong>تلگرام:</strong> @itsspr27</p>
+                </div>
+            </div>
+            
+            <div class="sidebar-section" id="helpSection">
+                <h3><i class="fas fa-question-circle"></i> راهنمای استفاده</h3>
+                <p>1. فایل txt تنظیمات مپ را آپلود کنید</p>
+                <p>2. تگ مپ را در بخش ویرایش تگ، ویرایش کنید</p>
+                <p>3. تنظیمات مپ را در بخش تنظیمات پیشرفته تغییر دهید</p>
+                <p>4. شغل‌ها را اضافه، ویرایش یا حذف کنید</p>
+                <p>5. وسایل داخل مپ را مدیریت کنید</p>
+                <p>6. روی دکمه "تولید کد نهایی" کلیک کنید</p>
+                <p>7. کد نهایی را کپی کرده و در فایل اصلی جایگزین کنید</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- overlay برای بستن سایدبار -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <!-- محتوای اصلی -->
+    <div class="main-content">
+        <div class="header">
+            <h1><i class="fas fa-map-marked-alt"></i> ویرایش‌گر تنظیمات مپ</h1>
+            <p>ابزار حرفه‌ای برای ویرایش فایل‌های پیکربندی مپ</p>
+        </div>
+        
+        <div class="container">
+            <!-- بخش آپلود و نمایش اطلاعات -->
+            <div class="left-column">
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-upload"></i>
+                        <span>بارگذاری فایل تنظیمات</span>
+                    </div>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">
+                            <i class="fas fa-file-upload"></i>
+                        </div>
+                        <div class="upload-text">برای انتخاب فایل کلیک کنید</div>
+                        <div class="upload-note">فایل‌های txt با ساختار Map Config</div>
+                        <input type="file" id="fileInput" accept=".txt">
+                    </div>
+                    
+                    <div id="fileInfo" class="file-info" style="display: none;">
+                        <i class="fas fa-file-alt"></i>
+                        <span id="fileName">فایل بارگذاری شده: config.txt</span>
+                    </div>
+                    
+                    <div id="errorMessage" class="error-message"></div>
+                    
+                    <div class="tag-editor">
+                        <div class="card-title">
+                            <i class="fas fa-tags"></i>
+                            <span>ویرایش تگ مپ</span>
+                        </div>
+                        
+                        <div class="tag-input-hint">
+                            <i class="fas fa-info-circle"></i> 
+                            <strong>راهنمای رنگ‌بندی با &:</strong><br>
+                            برای رنگ‌بندی متن از & همراه با عدد استفاده کنید:<br>
+                            <strong>&1</strong> = آبی <strong>&2</strong> = سبز <strong>&3</strong> = قرمز<br>
+                            <strong>&4</strong> = نارنجی <strong>&5</strong> = آبی روشن <strong>&6</strong> = زرد<br>
+                            مثال: <code>&1متن آبی&6متن زرد</code>
+                        </div>
+                        
+                        <div class="tag-preview" id="tagPreview">
+                            پیش‌نمایش تگ مپ
+                        </div>
+                        
+                        <div class="editable-preview" id="tagEditor" contenteditable="true">
+                            تگ مپ خود را اینجا بنویسید...
+                        </div>
+                        
+                        <div class="color-options">
+                            <div class="color-option color-blue" data-color="1" data-insert="&1">1 آبی</div>
+                            <div class="color-option color-green" data-color="2" data-insert="&2">2 سبز</div>
+                            <div class="color-option color-red" data-color="3" data-insert="&3">3 قرمز</div>
+                            <div class="color-option color-orange" data-color="4" data-insert="&4">4 نارنجی</div>
+                            <div class="color-option color-lightblue" data-color="5" data-insert="&5">5 آبی روشن</div>
+                            <div class="color-option color-yellow" data-color="6" data-insert="&6">6 زرد</div>
+                        </div>
+                        
+                        <div id="tagDisplay" class="tag-display">
+                            کد نهایی تگ اینجا نمایش داده می‌شود.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-briefcase"></i>
+                        <span>شغل‌ها (Roles)</span>
+                    </div>
+                    
+                    <div class="roles-container">
+                        <div id="rolesDisplay" class="roles-display">
+                            پس از بارگذاری فایل، شغل‌ها اینجا نمایش داده می‌شوند.
+                        </div>
+                        
+                        <button id="addRoleBtn" class="btn btn-secondary">
+                            <i class="fas fa-plus"></i> افزودن شغل جدید
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- بخش ویرایش تنظیمات و خروجی -->
+            <div class="right-column">
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-cube"></i>
+                        <span>وسایل داخل مپ</span>
+                    </div>
+                    
+                    <div class="map-items-container">
+                        <div class="map-items-count" id="mapItemsCount">0 وسیله</div>
+                        
+                        <div id="mapItemsDisplay" class="map-items-display">
+                            پس از بارگذاری فایل، وسایل داخل مپ اینجا نمایش داده می‌شوند.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>تنظیمات پیشرفته مپ</span>
+                    </div>
+                    
+                    <div class="advanced-settings">
+                        <!-- Map Type -->
+                        <div class="setting-item">
+                            <label for="mapTypeInput">Map Type:</label>
+                            <input type="number" id="mapTypeInput" class="number-input" min="0" max="10" step="1" value="4">
+                            <span class="number-range">عدد بین 0 تا 10</span>
+                        </div>
+                        
+                        <!-- Max Vehicle Count -->
+                        <div class="setting-item">
+                            <label for="maxVehicleCountInput">Max Vehicle Count:</label>
+                            <input type="number" id="maxVehicleCountInput" class="number-input" min="0" max="100" step="1" value="16">
+                            <span class="number-range">عدد بین 0 تا 100</span>
+                        </div>
+                        
+                        <!-- Fuel Consume Rate -->
+                        <div class="setting-item">
+                            <label for="fuelConsumeRateInput">Fuel Consume Rate:</label>
+                            <input type="number" id="fuelConsumeRateInput" class="number-input" min="0" max="10" step="1" value="2">
+                            <span class="number-range">عدد بین 0 تا 10</span>
+                        </div>
+                        
+                        <!-- Delete Idle Vehicle -->
+                        <div class="setting-item">
+                            <label for="deleteIdleVehicleInput">Delete Idle Vehicle:</label>
+                            <input type="number" id="deleteIdleVehicleInput" class="number-input" min="-1" max="999" step="1" value="-1">
+                            <span class="number-range">-1 برای غیرفعال، 0 تا 999 ثانیه</span>
+                        </div>
+                        
+                        <!-- Chat Cooldown -->
+                        <div class="setting-item">
+                            <label for="chatCooldownInput">Chat Cooldown:</label>
+                            <div class="number-input-wrapper">
+                                <input type="number" id="chatCooldownInput" class="number-input" min="0" max="100" step="0.1" value="0.0">
+                                <span>ثانیه</span>
+                            </div>
+                            <span class="number-range">مقدار بین 0.0 تا 100.0</span>
+                        </div>
+                        
+                        <!-- Voice-Chat -->
+                        <div class="dropdown-control">
+                            <label for="voiceChatSelect">Voice-Chat:</label>
+                            <select id="voiceChatSelect" class="dropdown-select">
+                                <option value="enabled">enabled</option>
+                                <option value="disabled" selected>disabled</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Vote For Role -->
+                        <div class="dropdown-control">
+                            <label for="voteForRoleSelect">Vote For Role:</label>
+                            <select id="voteForRoleSelect" class="dropdown-select">
+                                <option value="enabled">enabled</option>
+                                <option value="disabled" selected>disabled</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Role-play -->
+                        <div class="dropdown-control">
+                            <label for="rolePlaySelect">Role-play:</label>
+                            <select id="rolePlaySelect" class="dropdown-select">
+                                <option value="enabled">enabled</option>
+                                <option value="disabled" selected>disabled</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="settingsContainer" class="toggle-container">
+                        <!-- تنظیمات boolean اینجا ایجاد می‌شوند -->
+                    </div>
+                </div>
+                
+                <div class="result-area">
+                    <div class="card">
+                        <div class="card-title">
+                            <i class="fas fa-code"></i>
+                            <span>خروجی نهایی</span>
+                        </div>
+                        
+                        <textarea id="finalOutput" readonly placeholder="خروجی نهایی اینجا نمایش داده می‌شود..."></textarea>
+                        
+                        <div class="actions">
+                            <button id="generateBtn" class="btn btn-primary">
+                                <i class="fas fa-cogs"></i> تولید کد نهایی
+                            </button>
+                            <button id="copyBtn" class="btn btn-secondary">
+                                <i class="fas fa-copy"></i> کپی کد
+                            </button>
+                        </div>
+                        
+                        <div id="successMessage" class="success-message"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- مودال برای افزودن/ویرایش شغل -->
+    <div id="roleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modalTitle">افزودن شغل جدید</span>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label for="roleName">نام شغل:</label>
+                <input type="text" id="roleName" class="form-control" placeholder="مثال: TAXI" dir="ltr">
+            </div>
+            
+            <div class="form-group">
+                <label>رنگ شغل:</label>
+                <div class="color-options">
+                    <div class="color-option color-red" data-color="red">قرمز</div>
+                    <div class="color-option color-green" data-color="green">سبز</div>
+                    <div class="color-option color-orange" data-color="orange">نارنجی</div>
+                    <div class="color-option color-blue" data-color="blue">آبی</div>
+                    <div class="color-option color-lightblue" data-color="lightblue">آبی روشن</div>
+                    <div class="color-option color-yellow" data-color="yellow">زرد</div>
+                </div>
+                <div style="margin-top: 10px;">
+                    <input type="text" id="customColor" class="form-control" placeholder="یا کد HEX رنگ (مثال: #FF5733)" dir="ltr">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>پیش‌نمایش:</label>
+                <div id="rolePreview" style="padding: 15px; border: 1px solid #ddd; border-radius: var(--border-radius); text-align: center; font-weight: bold; margin-top: 10px; direction: ltr;">
+                    <span id="previewText">[TAXI]</span>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 25px;">
+                <button id="saveRoleBtn" class="btn btn-primary" style="flex: 1;">ذخیره</button>
+                <button id="cancelRoleBtn" class="btn btn-danger" style="flex: 1;">لغو</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- مودال برای ویرایش تریگر باکس -->
+    <div id="triggerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="triggerModalTitle">ویرایش کد تریگر</span>
+                <button class="close-modal" id="closeTriggerModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label for="triggerCode">کد کامل تریگر:</label>
+                <textarea id="triggerCode" class="form-control" rows="10" placeholder="Trigger_Box_Editor:..." dir="ltr"></textarea>
+                <small style="color: var(--gray); margin-top: 5px; display: block;">
+                    کل کد تریگر را می‌توانید ویرایش کنید. برای ذخیره تغییرات دکمه ذخیره را بزنید.
+                </small>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 25px;">
+                <button id="saveTriggerBtn" class="btn btn-primary" style="flex: 1;">ذخیره تغییرات</button>
+                <button id="deleteTriggerBtn" class="btn btn-danger" style="flex: 1;">حذف تریگر</button>
+                <button id="cancelTriggerBtn" class="btn btn-secondary" style="flex: 1;">لغو</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // داده‌های برنامه
+        let configData = {
+            mapName: "",
+            mapType: "4",
+            holoSign: "0.0, 0.0, 0.0*",
+            cameraPos: "54.56, 0.57, 469.39:333.26, 106.11, 0.00",
+            chatCooldown: "0.0",
+            maxVehicleCount: "16",
+            fuelConsumeRate: "2",
+            deleteIdleVehicle: "-1",
+            vehicleCollision: true,
+            healthRegeneration: false,
+            hideNames: false,
+            allowRespawn: false,
+            voiceChat: "disabled",
+            voteForRole: "disabled",
+            rolePlay: "disabled",
+            approveOnRegister: false,
+            rolesList: [],
+            mapItems: [],
+            extraContent: "",
+            originalFileContent: ""
+        };
+        
+        let currentFileContent = "";
+        let selectedRoleColor = "yellow";
+        let editingRoleIndex = -1;
+        let editingTriggerIndex = -1;
+        
+        // المنت‌های DOM
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const closeSidebar = document.getElementById('closeSidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const tagPreview = document.getElementById('tagPreview');
+        const tagEditor = document.getElementById('tagEditor');
+        const tagDisplay = document.getElementById('tagDisplay');
+        
+        // کنترل‌های پیشرفته
+        const mapTypeInput = document.getElementById('mapTypeInput');
+        const chatCooldownInput = document.getElementById('chatCooldownInput');
+        const maxVehicleCountInput = document.getElementById('maxVehicleCountInput');
+        const fuelConsumeRateInput = document.getElementById('fuelConsumeRateInput');
+        const deleteIdleVehicleInput = document.getElementById('deleteIdleVehicleInput');
+        const voiceChatSelect = document.getElementById('voiceChatSelect');
+        const voteForRoleSelect = document.getElementById('voteForRoleSelect');
+        const rolePlaySelect = document.getElementById('rolePlaySelect');
+        
+        const settingsContainer = document.getElementById('settingsContainer');
+        const rolesDisplay = document.getElementById('rolesDisplay');
+        const addRoleBtn = document.getElementById('addRoleBtn');
+        const mapItemsCount = document.getElementById('mapItemsCount');
+        const mapItemsDisplay = document.getElementById('mapItemsDisplay');
+        const finalOutput = document.getElementById('finalOutput');
+        const generateBtn = document.getElementById('generateBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const roleModal = document.getElementById('roleModal');
+        const closeModal = document.getElementById('closeModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const roleName = document.getElementById('roleName');
+        const customColor = document.getElementById('customColor');
+        const rolePreview = document.getElementById('rolePreview');
+        const previewText = document.getElementById('previewText');
+        const saveRoleBtn = document.getElementById('saveRoleBtn');
+        const cancelRoleBtn = document.getElementById('cancelRoleBtn');
+        const triggerModal = document.getElementById('triggerModal');
+        const closeTriggerModal = document.getElementById('closeTriggerModal');
+        const triggerModalTitle = document.getElementById('triggerModalTitle');
+        const triggerCode = document.getElementById('triggerCode');
+        const saveTriggerBtn = document.getElementById('saveTriggerBtn');
+        const deleteTriggerBtn = document.getElementById('deleteTriggerBtn');
+        const cancelTriggerBtn = document.getElementById('cancelTriggerBtn');
+        
+        // مدیریت منو
+        menuBtn.addEventListener('click', () => {
+            sidebar.classList.add('open');
+            sidebarOverlay.classList.add('open');
+        });
+        
+        closeSidebar.addEventListener('click', closeMenu);
+        sidebarOverlay.addEventListener('click', closeMenu);
+        
+        function closeMenu() {
+            sidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('open');
+        }
+        
+        // رویدادهای آپلود فایل
+        function setupFileUpload() {
+            uploadArea.addEventListener('click', function(e) {
+                e.stopPropagation();
+                fileInput.click();
+            });
+            
+            const uploadElements = uploadArea.querySelectorAll('.upload-icon, .upload-text, .upload-note');
+            uploadElements.forEach(el => {
+                el.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    fileInput.click();
+                });
+            });
+            
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files.length) {
+                    const file = e.target.files[0];
+                    processFile(file);
+                }
+            });
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = 'rgba(52, 152, 219, 0.15)';
+                uploadArea.style.borderColor = 'var(--primary-dark)';
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+                uploadArea.style.borderColor = 'var(--primary)';
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+                uploadArea.style.borderColor = 'var(--primary)';
+                
+                if (e.dataTransfer.files.length) {
+                    const file = e.dataTransfer.files[0];
+                    if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+                        processFile(file);
+                    } else {
+                        showError('لطفاً فقط فایل‌های txt آپلود کنید.');
+                    }
+                }
+            });
+        }
+        
+        // پردازش فایل آپلود شده
+        function processFile(file) {
+            currentFileContent = "";
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentFileContent = e.target.result;
+                configData.originalFileContent = currentFileContent;
+                
+                if (validateFile(currentFileContent)) {
+                    parseFileContent(currentFileContent);
+                    fileInfo.style.display = 'flex';
+                    fileName.textContent = `فایل بارگذاری شده: ${file.name}`;
+                    errorMessage.style.display = 'none';
+                    showSuccess('فایل با موفقیت بارگذاری و پردازش شد.');
+                } else {
+                    showError('فرمت فایل نامعتبر است. لطفاً فایلی با ساختار Map Config آپلود کنید.');
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        // اعتبارسنجی فایل
+        function validateFile(content) {
+            return content.includes('Map Name:');
+        }
+        
+        // تجزیه محتوای فایل
+        function parseFileContent(content) {
+            const lines = content.split('\n');
+            let isParsingBasicSettings = true;
+            let basicSettingsEndIndex = -1;
+            let rolesParsed = false;
+            
+            configData.originalFileContent = content;
+            configData.mapItems = [];
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                
+                if (line.startsWith('Map Name:')) {
+                    const mapNameText = line.substring(9).trim();
+                    configData.mapName = mapNameText;
+                    
+                    // تبدیل تگ‌های <color> به فرمت & جدید
+                    const convertedText = convertColorTagsToAmpersand(mapNameText);
+                    tagEditor.textContent = convertToPreview(convertedText);
+                    updateTagPreview();
+                    updateTagDisplay();
+                } 
+                else if (line.startsWith('Map Type:')) {
+                    const value = line.substring(9).trim();
+                    configData.mapType = value;
+                    mapTypeInput.value = value;
+                }
+                else if (line.startsWith('Holo Sign:')) {
+                    configData.holoSign = line.substring(10).trim();
+                }
+                else if (line.startsWith('Camera Pos:')) {
+                    configData.cameraPos = line.substring(11).trim();
+                }
+                else if (line.startsWith('Chat Cooldown:')) {
+                    const value = line.substring(14).trim();
+                    configData.chatCooldown = value;
+                    chatCooldownInput.value = value;
+                }
+                else if (line.startsWith('Max Vehicle Count:')) {
+                    const value = line.substring(18).trim();
+                    configData.maxVehicleCount = value;
+                    maxVehicleCountInput.value = value;
+                }
+                else if (line.startsWith('Fuel Consume Rate:')) {
+                    const value = line.substring(18).trim();
+                    configData.fuelConsumeRate = value;
+                    fuelConsumeRateInput.value = value;
+                }
+                else if (line.startsWith('Delete Idle Vehicle:')) {
+                    const value = line.substring(20).trim();
+                    configData.deleteIdleVehicle = value;
+                    deleteIdleVehicleInput.value = value;
+                }
+                else if (line.startsWith('Vehicle Collision:')) {
+                    configData.vehicleCollision = line.substring(18).trim().toLowerCase() === 'true';
+                }
+                else if (line.startsWith('Health Regeneration:')) {
+                    configData.healthRegeneration = line.substring(20).trim().toLowerCase() === 'true';
+                }
+                else if (line.startsWith('Hide Names:')) {
+                    configData.hideNames = line.substring(11).trim().toLowerCase() === 'true';
+                }
+                else if (line.startsWith('Allow Respawn:')) {
+                    configData.allowRespawn = line.substring(14).trim().toLowerCase() === 'true';
+                }
+                else if (line.startsWith('Voice-Chat:')) {
+                    const value = line.substring(11).trim();
+                    configData.voiceChat = value;
+                    voiceChatSelect.value = value;
+                }
+                else if (line.startsWith('Vote For Role:')) {
+                    const value = line.substring(14).trim();
+                    configData.voteForRole = value;
+                    voteForRoleSelect.value = value;
+                }
+                else if (line.startsWith('Role-play:')) {
+                    const value = line.substring(10).trim();
+                    configData.rolePlay = value;
+                    rolePlaySelect.value = value;
+                }
+                else if (line.startsWith('Approve On Register:')) {
+                    configData.approveOnRegister = line.substring(20).trim().toLowerCase() === 'true';
+                }
+                else if (line.startsWith('Roles List:')) {
+                    basicSettingsEndIndex = i;
+                    isParsingBasicSettings = false;
+                    rolesParsed = true;
+                    
+                    let rolesLine = line.substring(11).trim();
+                    
+                    if (rolesLine) {
+                        parseRolesFromLine(rolesLine);
+                    }
+                    
+                    // ادامه خواندن خطوط برای شغل‌ها
+                    for (let j = i + 1; j < lines.length; j++) {
+                        const nextLine = lines[j].trim();
+                        
+                        if (nextLine === '' || 
+                            nextLine.startsWith('Trigger_Box_Editor:') ||
+                            nextLine.startsWith('Block_Scalable_Editor:') ||
+                            nextLine.startsWith('Blackboard_Big_Editor:') ||
+                            nextLine.startsWith('Spawn_Point_Editor:') ||
+                            nextLine.startsWith('Vehicle_')) {
+                            break;
+                        } else {
+                            parseRolesFromLine(nextLine);
+                        }
+                    }
+                }
+                // تشخیص وسایل داخل مپ بعد از Roles List
+                else if (rolesParsed && line) {
+                    // تشخیص انواع مختلف آیتم‌های مپ
+                    if (line.startsWith('Trigger_Box_Editor:') ||
+                        line.startsWith('Block_Scalable_Editor:') ||
+                        line.startsWith('Blackboard_Big_Editor:') ||
+                        line.startsWith('Spawn_Point_Editor:') ||
+                        line.startsWith('Vehicle_')) {
+                        
+                        configData.mapItems.push({
+                            type: line.split(':')[0],
+                            content: line,
+                            index: configData.mapItems.length
+                        });
+                    }
+                }
+            }
+            
+            // استخراج محتوای اضافی
+            if (basicSettingsEndIndex !== -1) {
+                configData.extraContent = "";
+                for (let i = basicSettingsEndIndex + 1; i < lines.length; i++) {
+                    configData.extraContent += lines[i] + (i < lines.length - 1 ? "\n" : "");
+                }
+            }
+            
+            createBooleanSettings();
+            displayRoles();
+            displayMapItems();
+        }
+        
+        // تبدیل تگ‌های <color> قدیمی به فرمت & جدید
+        function convertColorTagsToAmpersand(text) {
+            const colorMap = {
+                'blue': '1',
+                'green': '2', 
+                'red': '3',
+                'orange': '4',
+                'lightblue': '5',
+                'yellow': '6'
+            };
+            
+            return text.replace(/<color=([^>]+)>([^<]+)<\/color>/g, function(match, color, content) {
+                const colorKey = color.toLowerCase().replace('#', '');
+                const ampersandCode = colorMap[colorKey] || '1';
+                return `&${ampersandCode}${content}`;
+            });
+        }
+        
+        // تبدیل متن با & به پیش‌نمایش (بدون &)
+        function convertToPreview(text) {
+            return text.replace(/&[1-6]/g, '');
+        }
+        
+        // تبدیل متن با & به فرمت <color> برای خروجی نهایی
+        function convertToColorTags(text) {
+            const colorMap = {
+                '1': 'blue',
+                '2': 'green',
+                '3': 'red',
+                '4': 'orange',
+                '5': 'lightblue',
+                '6': 'yellow'
+            };
+            
+            let result = '';
+            let currentColor = '';
+            let buffer = '';
+            
+            for (let i = 0; i < text.length; i++) {
+                if (text[i] === '&' && i + 1 < text.length && /[1-6]/.test(text[i+1])) {
+                    // اگر بافر متن داشتیم، آن را با رنگ فعلی ذخیره کن
+                    if (buffer) {
+                        if (currentColor) {
+                            result += `<color=${currentColor}>${buffer}</color>`;
+                        } else {
+                            result += buffer;
+                        }
+                        buffer = '';
+                    }
+                    
+                    // رنگ جدید را تنظیم کن
+                    currentColor = colorMap[text[i+1]] || 'blue';
+                    i++; // از روی عدد بپر
+                } else {
+                    buffer += text[i];
+                }
+            }
+            
+            // آخرین بافر را اضافه کن
+            if (buffer) {
+                if (currentColor) {
+                    result += `<color=${currentColor}>${buffer}</color>`;
+                } else {
+                    result += buffer;
+                }
+            }
+            
+            return result;
+        }
+        
+        // به‌روزرسانی پیش‌نمایش تگ
+        function updateTagPreview() {
+            const text = tagEditor.textContent;
+            tagPreview.textContent = convertToPreview(text);
+        }
+        
+        // به‌روزرسانی نمایش تگ با کدهای &
+        function updateTagDisplay() {
+            const text = tagEditor.textContent;
+            const formattedText = convertToColorTags(text);
+            
+            let displayHTML = "";
+            const colorRegex = /<color=([^>]+)>([^<]+)<\/color>/g;
+            let match;
+            let lastIndex = 0;
+            
+            while ((match = colorRegex.exec(formattedText)) !== null) {
+                if (match.index > lastIndex) {
+                    const beforeText = formattedText.substring(lastIndex, match.index);
+                    displayHTML += escapeHtml(beforeText);
+                }
+                
+                const color = match[1];
+                const innerText = match[2];
+                const colorClass = getColorClass(color);
+                
+                displayHTML += `<span class="color-tag ${colorClass}">${escapeHtml(innerText)}</span>`;
+                
+                lastIndex = match.index + match[0].length;
+            }
+            
+            if (lastIndex < formattedText.length) {
+                const afterText = formattedText.substring(lastIndex);
+                displayHTML += escapeHtml(afterText);
+            }
+            
+            tagDisplay.innerHTML = displayHTML || "کد تگ اینجا نمایش داده می‌شود";
+        }
+        
+        // رویدادهای ویرایشگر تگ
+        tagEditor.addEventListener('input', () => {
+            updateTagPreview();
+            updateTagDisplay();
+        });
+        
+        // رویدادهای دکمه‌های رنگ
+        document.querySelectorAll('.color-option[data-insert]').forEach(option => {
+            option.addEventListener('click', () => {
+                const insertText = option.getAttribute('data-insert');
+                
+                // اگر متنی انتخاب شده باشد
+                const selection = window.getSelection();
+                if (selection.rangeCount > 0 && !selection.isCollapsed) {
+                    const range = selection.getRangeAt(0);
+                    
+                    // حذف متن انتخاب شده
+                    const selectedText = selection.toString();
+                    range.deleteContents();
+                    
+                    // درج & و عدد رنگ
+                    const textNode = document.createTextNode(insertText + selectedText);
+                    range.insertNode(textNode);
+                    
+                    // انتخاب متن جدید
+                    const newRange = document.createRange();
+                    newRange.setStart(textNode, insertText.length);
+                    newRange.setEnd(textNode, insertText.length + selectedText.length);
+                    selection.removeAllRanges();
+                    selection.addRange(newRange);
+                } else {
+                    // اگر هیچ متنی انتخاب نشده، فقط & را درج کن
+                    document.execCommand('insertText', false, insertText);
+                }
+                
+                tagEditor.focus();
+                updateTagPreview();
+                updateTagDisplay();
+            });
+        });
+        
+        // تجزیه Roles از یک خط
+        function parseRolesFromLine(line) {
+            line = line.trim();
+            
+            if (line.endsWith(',')) {
+                line = line.substring(0, line.length - 1);
+            }
+            
+            const roleItems = line.split(',');
+            
+            roleItems.forEach(item => {
+                item = item.trim();
+                if (item) {
+                    const colorMatch = item.match(/<color=([^>]+)>\[([^\]]+)\]<\/color>/);
+                    if (colorMatch) {
+                        configData.rolesList.push({
+                            name: colorMatch[2],
+                            color: colorMatch[1]
+                        });
+                    } else {
+                        const simpleMatch = item.match(/\[([^\]]+)\]/);
+                        if (simpleMatch) {
+                            configData.rolesList.push({
+                                name: simpleMatch[1],
+                                color: "yellow"
+                            });
+                        }
+                    }
+                }
+            });
+        }
+        
+        // بروزرسانی تنظیمات عددی
+        mapTypeInput.addEventListener('change', () => {
+            configData.mapType = mapTypeInput.value;
+        });
+        
+        chatCooldownInput.addEventListener('change', () => {
+            let value = parseFloat(chatCooldownInput.value);
+            if (value < 0) value = 0;
+            if (value > 100) value = 100;
+            chatCooldownInput.value = value.toFixed(1);
+            configData.chatCooldown = value.toFixed(1);
+        });
+        
+        maxVehicleCountInput.addEventListener('change', () => {
+            configData.maxVehicleCount = maxVehicleCountInput.value;
+        });
+        
+        fuelConsumeRateInput.addEventListener('change', () => {
+            configData.fuelConsumeRate = fuelConsumeRateInput.value;
+        });
+        
+        deleteIdleVehicleInput.addEventListener('change', () => {
+            configData.deleteIdleVehicle = deleteIdleVehicleInput.value;
+        });
+        
+        voiceChatSelect.addEventListener('change', () => {
+            configData.voiceChat = voiceChatSelect.value;
+        });
+        
+        voteForRoleSelect.addEventListener('change', () => {
+            configData.voteForRole = voteForRoleSelect.value;
+        });
+        
+        rolePlaySelect.addEventListener('change', () => {
+            configData.rolePlay = rolePlaySelect.value;
+        });
+        
+        // ایجاد تنظیمات boolean
+        function createBooleanSettings() {
+            settingsContainer.innerHTML = '';
+            
+            const booleanSettings = [
+                { key: 'vehicleCollision', label: 'Vehicle Collision' },
+                { key: 'healthRegeneration', label: 'Health Regeneration' },
+                { key: 'hideNames', label: 'Hide Names' },
+                { key: 'allowRespawn', label: 'Allow Respawn' },
+                { key: 'approveOnRegister', label: 'Approve On Register' }
+            ];
+            
+            booleanSettings.forEach(setting => {
+                const toggleId = `toggle-${setting.key}`;
+                const isChecked = configData[setting.key];
+                
+                const toggleItem = document.createElement('div');
+                toggleItem.className = 'toggle-item';
+                toggleItem.innerHTML = `
+                    <span class="toggle-label">${setting.label}</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="${toggleId}" ${isChecked ? 'checked' : ''}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                `;
+                
+                settingsContainer.appendChild(toggleItem);
+                
+                const toggleInput = document.getElementById(toggleId);
+                toggleInput.addEventListener('change', () => {
+                    configData[setting.key] = toggleInput.checked;
+                });
+            });
+        }
+        
+        // نمایش شغل‌ها
+        function displayRoles() {
+            rolesDisplay.innerHTML = '';
+            
+            if (configData.rolesList.length === 0) {
+                rolesDisplay.innerHTML = '<div style="color: var(--gray); text-align: center; width: 100%; padding: 20px;">هیچ شغلی وجود ندارد. برای افزودن شغل روی دکمه زیر کلیک کنید.</div>';
+                return;
+            }
+            
+            configData.rolesList.forEach((role, index) => {
+                const colorClass = getColorClass(role.color) || 'color-yellow';
+                
+                const roleItem = document.createElement('div');
+                roleItem.className = 'role-item';
+                roleItem.innerHTML = `
+                    <div class="role-content ${colorClass}">[${role.name}]</div>
+                    <div class="role-actions">
+                        <button class="btn btn-primary btn-small edit-role-btn" data-index="${index}">
+                            <i class="fas fa-edit"></i> ویرایش
+                        </button>
+                        <button class="btn btn-danger btn-small delete-role-btn" data-index="${index}">
+                            <i class="fas fa-trash"></i> حذف
+                        </button>
+                    </div>
+                `;
+                
+                rolesDisplay.appendChild(roleItem);
+            });
+            
+            document.querySelectorAll('.edit-role-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.closest('button').getAttribute('data-index'));
+                    editRole(index);
+                });
+            });
+            
+            document.querySelectorAll('.delete-role-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.closest('button').getAttribute('data-index'));
+                    deleteRole(index);
+                });
+            });
+        }
+        
+        // نمایش وسایل داخل مپ
+        function displayMapItems() {
+            mapItemsDisplay.innerHTML = '';
+            
+            if (configData.mapItems.length === 0) {
+                mapItemsDisplay.innerHTML = '<div style="color: var(--gray); text-align: center; padding: 20px;">هیچ وسیله‌ای در مپ وجود ندارد.</div>';
+                mapItemsCount.textContent = '0 وسیله';
+                return;
+            }
+            
+            mapItemsCount.textContent = `${configData.mapItems.length} وسیله`;
+            
+            configData.mapItems.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'map-item';
+                
+                // تشخیص نوع وسیله
+                let itemType = 'وسیله';
+                if (item.type.includes('Trigger')) itemType = 'تریگر';
+                else if (item.type.includes('Block')) itemType = 'بلوک';
+                else if (item.type.includes('Blackboard')) itemType = 'تخته‌سیاه';
+                else if (item.type.includes('Spawn')) itemType = 'نقطه‌اسپان';
+                else if (item.type.includes('Vehicle')) itemType = 'وسیله نقلیه';
+                
+                itemDiv.innerHTML = `
+                    <div class="map-item-header">
+                        <div class="map-item-type">${itemType}</div>
+                        <div style="font-size: 0.9rem; color: var(--gray);">${item.type}</div>
+                    </div>
+                    <div class="map-item-content">${escapeHtml(item.content)}</div>
+                    <div class="map-item-actions">
+                        ${item.type === 'Trigger_Box_Editor' ? 
+                            `<button class="btn btn-primary btn-small edit-trigger-btn" data-index="${index}">
+                                <i class="fas fa-code"></i> تغییر کد
+                            </button>` : 
+                            `<button class="btn btn-secondary btn-small edit-item-btn" data-index="${index}">
+                                <i class="fas fa-edit"></i> ویرایش
+                            </button>`
+                        }
+                        <button class="btn btn-danger btn-small delete-item-btn" data-index="${index}">
+                            <i class="fas fa-trash"></i> حذف
+                        </button>
+                    </div>
+                `;
+                
+                mapItemsDisplay.appendChild(itemDiv);
+            });
+            
+            document.querySelectorAll('.edit-trigger-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.closest('button').getAttribute('data-index'));
+                    editTriggerBox(index);
+                });
+            });
+            
+            document.querySelectorAll('.edit-item-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.closest('button').getAttribute('data-index'));
+                    editMapItem(index);
+                });
+            });
+            
+            document.querySelectorAll('.delete-item-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.closest('button').getAttribute('data-index'));
+                    deleteMapItem(index);
+                });
+            });
+        }
+        
+        // ویرایش تریگر باکس
+        function editTriggerBox(index) {
+            editingTriggerIndex = index;
+            const item = configData.mapItems[index];
+            
+            triggerModalTitle.textContent = 'ویرایش کد تریگر';
+            triggerCode.value = item.content;
+            
+            triggerModal.style.display = 'flex';
+        }
+        
+        // ویرایش وسیله مپ
+        function editMapItem(index) {
+            editingTriggerIndex = index;
+            const item = configData.mapItems[index];
+            
+            triggerModalTitle.textContent = 'ویرایش وسیله مپ';
+            triggerCode.value = item.content;
+            
+            triggerModal.style.display = 'flex';
+        }
+        
+        // ذخیره تغییرات تریگر/وسیله
+        saveTriggerBtn.addEventListener('click', () => {
+            const newContent = triggerCode.value.trim();
+            if (!newContent) {
+                showError('محتوا نمی‌تواند خالی باشد.');
+                return;
+            }
+            
+            configData.mapItems[editingTriggerIndex].content = newContent;
+            triggerModal.style.display = 'none';
+            displayMapItems();
+            showSuccess('تغییرات ذخیره شد.');
+        });
+        
+        // حذف تریگر/وسیله
+        deleteTriggerBtn.addEventListener('click', () => {
+            if (!confirm('آیا از حذف این آیتم اطمینان دارید؟')) return;
+            
+            configData.mapItems.splice(editingTriggerIndex, 1);
+            triggerModal.style.display = 'none';
+            displayMapItems();
+            showSuccess('آیتم حذف شد.');
+        });
+        
+        // لغو ویرایش تریگر/وسیله
+        cancelTriggerBtn.addEventListener('click', () => {
+            triggerModal.style.display = 'none';
+        });
+        
+        closeTriggerModal.addEventListener('click', () => {
+            triggerModal.style.display = 'none';
+        });
+        
+        window.addEventListener('click', (e) => {
+            if (e.target === triggerModal) {
+                triggerModal.style.display = 'none';
+            }
+        });
+        
+        // حذف وسیله مپ
+        function deleteMapItem(index) {
+            if (!confirm('آیا از حذف این وسیله اطمینان دارید؟')) {
+                return;
+            }
+            
+            configData.mapItems.splice(index, 1);
+            displayMapItems();
+            showSuccess('وسیله حذف شد.');
+        }
+        
+        // تولید کد نهایی
+        generateBtn.addEventListener('click', generateFinalOutput);
+        
+        // کپی کد
+        copyBtn.addEventListener('click', () => {
+            finalOutput.select();
+            document.execCommand('copy');
+            
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fas fa-check"></i> کپی شد!';
+            copyBtn.style.backgroundColor = 'var(--secondary)';
+            
+            setTimeout(() => {
+                copyBtn.innerHTML = originalText;
+                copyBtn.style.backgroundColor = '';
+            }, 2000);
+            
+            showSuccess('کد با موفقیت کپی شد.');
+        });
+        
+        // افزودن شغل جدید
+        addRoleBtn.addEventListener('click', () => {
+            editingRoleIndex = -1;
+            modalTitle.textContent = 'افزودن شغل جدید';
+            roleName.value = '';
+            customColor.value = '';
+            
+            document.querySelectorAll('.modal .color-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.getAttribute('data-color') === 'yellow') {
+                    opt.classList.add('selected');
+                    selectedRoleColor = 'yellow';
+                }
+            });
+            
+            updateRolePreview();
+            roleModal.style.display = 'flex';
+        });
+        
+        // بستن مودال
+        closeModal.addEventListener('click', () => {
+            roleModal.style.display = 'none';
+        });
+        
+        cancelRoleBtn.addEventListener('click', () => {
+            roleModal.style.display = 'none';
+        });
+        
+        window.addEventListener('click', (e) => {
+            if (e.target === roleModal) {
+                roleModal.style.display = 'none';
+            }
+        });
+        
+        // انتخاب رنگ برای شغل
+        document.querySelectorAll('.modal .color-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.modal .color-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                option.classList.add('selected');
+                selectedRoleColor = option.getAttribute('data-color');
+                customColor.value = '';
+                updateRolePreview();
+            });
+        });
+        
+        customColor.addEventListener('input', () => {
+            if (customColor.value) {
+                document.querySelectorAll('.modal .color-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                selectedRoleColor = customColor.value;
+                updateRolePreview();
+            }
+        });
+        
+        roleName.addEventListener('input', updateRolePreview);
+        
+        function updateRolePreview() {
+            const name = roleName.value || 'TAXI';
+            const color = selectedRoleColor;
+            
+            previewText.textContent = `[${name}]`;
+            
+            if (color.startsWith('#')) {
+                rolePreview.style.backgroundColor = color;
+            } else {
+                rolePreview.style.backgroundColor = getColorValue(color);
+            }
+            
+            const brightness = getColorBrightness(color);
+            rolePreview.style.color = brightness > 128 ? '#333' : '#fff';
+        }
+        
+        // ذخیره شغل
+        saveRoleBtn.addEventListener('click', () => {
+            const name = roleName.value.trim();
+            if (!name) {
+                showError('لطفاً نام شغل را وارد کنید.');
+                return;
+            }
+            
+            const color = selectedRoleColor;
+            
+            if (editingRoleIndex === -1) {
+                configData.rolesList.push({ name, color });
+            } else {
+                configData.rolesList[editingRoleIndex] = { name, color };
+            }
+            
+            displayRoles();
+            roleModal.style.display = 'none';
+            
+            showSuccess(editingRoleIndex === -1 ? 'شغل با موفقیت افزوده شد.' : 'شغل با موفقیت ویرایش شد.');
+        });
+        
+        // ویرایش شغل
+        function editRole(index) {
+            editingRoleIndex = index;
+            const role = configData.rolesList[index];
+            
+            modalTitle.textContent = 'ویرایش شغل';
+            roleName.value = role.name;
+            customColor.value = '';
+            
+            document.querySelectorAll('.modal .color-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.getAttribute('data-color') === role.color) {
+                    opt.classList.add('selected');
+                    selectedRoleColor = role.color;
+                }
+            });
+            
+            const isStandardColor = colors.some(c => c.name === role.color);
+            if (!isStandardColor) {
+                customColor.value = role.color;
+                selectedRoleColor = role.color;
+            }
+            
+            updateRolePreview();
+            roleModal.style.display = 'flex';
+        }
+        
+        // حذف شغل
+        function deleteRole(index) {
+            if (confirm('آیا از حذف این شغل اطمینان دارید؟')) {
+                configData.rolesList.splice(index, 1);
+                displayRoles();
+                showSuccess('شغل با موفقیت حذف شد.');
+            }
+        }
+        
+        // تولید خروجی نهایی
+        function generateFinalOutput() {
+            // تبدیل تگ مپ به فرمت <color>
+            const tagText = tagEditor.textContent;
+            const formattedTag = convertToColorTags(tagText);
+            configData.mapName = formattedTag;
+            
+            let output = `Map Name: ${configData.mapName}
+Map Type: ${configData.mapType}
+Holo Sign: ${configData.holoSign}
+Camera Pos: ${configData.cameraPos}
+Chat Cooldown: ${configData.chatCooldown}
+Max Vehicle Count: ${configData.maxVehicleCount}
+Fuel Consume Rate: ${configData.fuelConsumeRate}
+Delete Idle Vehicle: ${configData.deleteIdleVehicle}
+Vehicle Collision: ${configData.vehicleCollision}
+Health Regeneration: ${configData.healthRegeneration}
+Hide Names: ${configData.hideNames}
+Allow Respawn: ${configData.allowRespawn}
+Voice-Chat: ${configData.voiceChat}
+Vote For Role: ${configData.voteForRole}
+Role-play: ${configData.rolePlay}
+Approve On Register: ${configData.approveOnRegister}
+Roles List:`;
+            
+            let rolesString = "";
+            configData.rolesList.forEach(role => {
+                if (role.color && role.color !== "") {
+                    rolesString += `<color=${role.color}>[${role.name}]</color>,`;
+                } else {
+                    rolesString += `[${role.name}],`;
+                }
+            });
+            
+            if (rolesString.length > 0) {
+                rolesString = rolesString.substring(0, rolesString.length - 1);
+            }
+            
+            if (rolesString) {
+                output += rolesString;
+            }
+            
+            // اضافه کردن وسایل داخل مپ
+            configData.mapItems.forEach(item => {
+                output += "\n" + item.content;
+            });
+            
+            // اضافه کردن محتوای اضافی (اگر هنوز اضافه نشده باشد)
+            const addedItems = configData.mapItems.map(item => item.content);
+            const extraLines = configData.extraContent.split('\n').filter(line => {
+                return line.trim() && !addedItems.includes(line.trim());
+            });
+            
+            if (extraLines.length > 0) {
+                output += "\n" + extraLines.join('\n');
+            }
+            
+            finalOutput.value = output;
+            showSuccess('کد نهایی با موفقیت تولید شد.');
+        }
+        
+        // توابع کمکی
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function getColorClass(colorName) {
+            const colorMap = {
+                'red': 'color-red',
+                'green': 'color-green',
+                'orange': 'color-orange',
+                'blue': 'color-blue',
+                'lightblue': 'color-lightblue',
+                'yellow': 'color-yellow',
+                'white': 'white'
+            };
+            
+            return colorMap[colorName] || '';
+        }
+        
+        function getColorValue(colorName) {
+            const colorMap = {
+                'red': '#e74c3c',
+                'green': '#2ecc71',
+                'orange': '#e67e22',
+                'blue': '#3498db',
+                'lightblue': '#5dade2',
+                'yellow': '#f1c40f',
+                'white': '#ffffff'
+            };
+            
+            return colorMap[colorName] || colorName;
+        }
+        
+        function getColorBrightness(color) {
+            const brightnessMap = {
+                'red': 76,
+                'green': 140,
+                'orange': 114,
+                'blue': 53,
+                'lightblue': 105,
+                'yellow': 180,
+                'white': 255
+            };
+            
+            if (brightnessMap[color]) {
+                return brightnessMap[color];
+            }
+            
+            if (color.startsWith('#')) {
+                const hex = color.substring(1);
+                const r = parseInt(hex.substring(0, 2), 16);
+                const g = parseInt(hex.substring(2, 4), 16);
+                const b = parseInt(hex.substring(4, 6), 16);
+                
+                return Math.round((r * 299 + g * 587 + b * 114) / 1000);
+            }
+            
+            return 128;
+        }
+        
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            successMessage.style.display = 'none';
+        }
+        
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+        }
+        
+        // رنگ‌های موجود
+        const colors = [
+            { name: 'red', display: 'قرمز', class: 'color-red' },
+            { name: 'green', display: 'سبز', class: 'color-green' },
+            { name: 'orange', display: 'نارنجی', class: 'color-orange' },
+            { name: 'blue', display: 'آبی', class: 'color-blue' },
+            { name: 'lightblue', display: 'آبی روشن', class: 'color-lightblue' },
+            { name: 'yellow', display: 'زرد', class: 'color-yellow' },
+            { name: 'white', display: 'سفید', class: 'white' }
+        ];
+        
+        // بارگذاری نمونه اولیه
+        const sampleFileContent = `Map Name: fanco service <color=blue>coin (coin)</color> <color=yellow>win (win)</color>
+Map Type: 4
+Holo Sign: 0.0, 0.0, 0.0*
+Camera Pos: 54.56, 0.57, 469.39:333.26, 106.11, 0.00
+Chat Cooldown: 0.0
+Max Vehicle Count: 16
+Fuel Consume Rate: 2
+Delete Idle Vehicle: -1
+Vehicle Collision: true
+Health Regeneration: false
+Hide Names: false
+Allow Respawn: false
+Voice-Chat: disabled
+Vote For Role: disabled
+Role-play: disabled
+Approve On Register: false
+Roles List:<color=yellow>[TAXI]</color>,<color=#C7C>[WORKER]</color>,[BUILDER],<color=green>[DOCTOR]</color>
+Trigger_Box_Editor:2.21,4.58,117.65:0.00,0.00,0.00:3.00,3.00,3.00:mode{enter}|despawn{vehicle}
+Vehicle_King:-17.22, 130.06, 271.16:333.63, 299.65, 38.04:0,0,0:color{0.00,0.00,0.00}`;
+        
+        setTimeout(() => {
+            if (validateFile(sampleFileContent)) {
+                parseFileContent(sampleFileContent);
+                fileInfo.style.display = 'flex';
+                fileName.textContent = `فایل نمونه بارگذاری شد`;
+                showSuccess('فایل نمونه با موفقیت بارگذاری شد. می‌توانید فایل خود را آپلود کنید یا این نمونه را ویرایش نمایید.');
+            }
+        }, 500);
+        
+        setupFileUpload();
+    </script>
+</body>
+</html>
